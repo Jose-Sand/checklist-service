@@ -1,0 +1,33 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Checklist {
+  id          String   @id
+  title       String
+  description String?
+  status      String
+  createdAt   DateTime @map("created_at")
+  updatedAt   DateTime @map("updated_at")
+  tasks       Task[]
+
+  @@map("checklists")
+}
+
+model Task {
+  id          String    @id
+  checklistId String    @map("checklist_id")
+  title       String
+  description String?
+  completed   Boolean   @default(false)
+  completedAt DateTime? @map("completed_at")
+  createdAt   DateTime  @map("created_at")
+  checklist   Checklist @relation(fields: [checklistId], references: [id], onDelete: Cascade)
+
+  @@map("tasks")
+}
